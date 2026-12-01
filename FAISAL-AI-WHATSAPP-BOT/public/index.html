@@ -21,7 +21,7 @@ main{max-width:960px;margin:auto;padding:28px 18px}.top{display:flex;align-items
 </main>
 <script>
 let token="";
-async function api(url,method="GET",body){const r=await fetch(url,{method,headers:{"Content-Type":"application/json","Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
+async function api(url,method="GET",body){const r=await fetch(url,{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
 function say(t){document.getElementById("msg").textContent=t}
 async function login(){try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});const d=await r.json();if(!r.ok)throw Error(d.error);token=d.token;document.getElementById("login").classList.add("hidden");document.getElementById("panel").classList.remove("hidden");await refresh()}catch(e){say(e.message)}}
 async function start(){try{await api("/api/start","POST",{});say("WhatsApp connection is starting.");await refresh()}catch(e){say(e.message)}}
