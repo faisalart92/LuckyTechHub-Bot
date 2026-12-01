@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>FAISAL AI WHATSAPP BOT</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#263650;--muted:#94a3b8;--cyan:#35d6c5;--blue:#5686ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#182b4b 0,transparent 35%),var(--bg);font:15px system-ui;color:#f4f7ff;min-height:100vh}
+main{max-width:960px;margin:auto;padding:28px 18px}.top{display:flex;align-items:center;gap:14px;margin-bottom:26px}.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07111d;font-weight:900;font-size:20px}.muted{color:var(--muted)}h1{font-size:clamp(21px,4vw,30px);margin:0}h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:linear-gradient(160deg,#142039,#101827);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 15px 40px #0003}.status{display:flex;align-items:center;gap:10px;margin:16px 0}.dot{width:10px;height:10px;border-radius:50%;background:#f59e0b}.dot.on{background:#35d6a0;box-shadow:0 0 14px #35d6a0}.btn{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(100deg,var(--cyan),#6e9cff);color:#07111d;font-weight:800;cursor:pointer;width:100%;margin-top:10px}.btn.secondary{background:#243653;color:#fff}.field{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0a1221;color:#fff;margin:7px 0 10px}#qr{display:block;max-width:100%;width:280px;margin:12px auto;border-radius:12px;background:white}#msg{min-height:24px;color:var(--cyan);margin-top:10px;white-space:pre-wrap}.hidden{display:none!important}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#1b3048;color:#a8c7ff;font-size:12px}.foot{margin-top:24px;font-size:12px;color:var(--muted);line-height:1.6}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">FA</div><div><h1>FAISAL AI WHATSAPP BOT</h1><div class="muted">Premium control dashboard <span class="pill">v1.0</span></div></div></header>
+<section id="login" class="card"><h2>Admin Login</h2><p class="muted">Enter the dashboard password configured in your .env file.</p><input id="password" class="field" type="password" placeholder="Admin password"><button class="btn" onclick="login()">Secure Login</button></section>
+<section id="panel" class="hidden">
+<div class="grid">
+<article class="card"><h2>Connection</h2><div class="status"><span id="dot" class="dot"></span><strong id="state">Not connected</strong></div><button class="btn" onclick="start()">Start WhatsApp</button><button class="btn secondary" onclick="refresh()">Refresh status</button><button class="btn secondary" onclick="stop()">Stop session</button></article>
+<article class="card"><h2>Pair with phone number</h2><p class="muted">Use international country code, digits only. Example: 923001234567</p><input id="phone" class="field" inputmode="numeric" placeholder="92xxxxxxxxxx"><button class="btn" onclick="pair()">Generate Pairing Code</button><h2 id="paircode"></h2></article>
+<article class="card"><h2>QR Login</h2><p class="muted">Start the bot, then scan this QR from WhatsApp → Linked devices.</p><img id="qr" class="hidden" alt="WhatsApp login QR"><p id="qrnote" class="muted">QR will appear when available.</p></article>
+</div><div id="msg"></div></section>
+<p class="foot">Security: never share your QR code, pairing code, or .auth session folder. This is an unofficial WhatsApp Web automation project and may be subject to WhatsApp restrictions. Use only for personal, consent-based conversations; no spam or bulk messaging.</p>
+</main>
+<script>
+let token="";
+async function api(url,method="GET",body){const r=await fetch(url,{method,headers:{"Content-Type":"application/json","Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
+function say(t){document.getElementById("msg").textContent=t}
+async function login(){try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});const d=await r.json();if(!r.ok)throw Error(d.error);token=d.token;document.getElementById("login").classList.add("hidden");document.getElementById("panel").classList.remove("hidden");await refresh()}catch(e){say(e.message)}}
+async function start(){try{await api("/api/start","POST",{});say("WhatsApp connection is starting.");await refresh()}catch(e){say(e.message)}}
+async function pair(){try{const d=await api("/api/pair-code","POST",{phone:document.getElementById("phone").value});document.getElementById("paircode").textContent=d.code;say("Enter this code in WhatsApp Linked Devices.");}catch(e){say(e.message)}}
+async function stop(){try{await api("/api/stop","POST",{});say("Session stopped.");await refresh()}catch(e){say(e.message)}}
+async function refresh(){try{const s=await api("/api/status");document.getElementById("state").textContent=s.state;document.getElementById("dot").className="dot"+(s.connected?" on":"");const q=await api("/api/qr");const img=document.getElementById("qr");if(q.qr){img.src=q.qr;img.classList.remove("hidden");document.getElementById("qrnote").textContent="Scan using WhatsApp Linked Devices."}else{img.classList.add("hidden");document.getElementById("qrnote").textContent=s.connected?"WhatsApp is connected.":"QR not ready yet."}if(s.lastError)say(s.lastError)}catch(e){say(e.message)}}
+</script></body></html>
