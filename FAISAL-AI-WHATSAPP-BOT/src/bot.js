@@ -26,7 +26,7 @@ async function askGemini(prompt) {
   const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt.slice(0, 5000) }] }] }) });
   if (!response.ok) throw new Error("Gemini API error: " + response.status);
   const data = await response.json();
-  return data.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\\n").trim() || "I could not create a reply right now.";
+  return data.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\n").trim() || "I could not create a reply right now.";
 }
 export async function startBot() {
   if (connecting || state === "connected") return getBotStatus();
@@ -81,7 +81,7 @@ export async function startBot() {
         if (command === ".ping") {
           await sock.sendMessage(jid, { text: "🏓 FAISAL AI BOT is online!" }, { quoted: msg });
         } else if (command === ".menu") {
-          await sock.sendMessage(jid, { text: "🤖 *FAISAL AI WHATSAPP BOT*\\n\\n.ping — Check bot status\\n.ai <question> — Ask AI\\n.menu — Show commands\\n\\nMore features are being added." }, { quoted: msg });
+          await sock.sendMessage(jid, { text: "🤖 *FAISAL AI WHATSAPP BOT*\n\n.ping — Check bot status\n.ai <question> — Ask AI\n.menu — Show commands\n\nMore features are being added." }, { quoted: msg });
         } else if (command.startsWith(".ai ")) {
           try {
             const answer = await askGemini(text.trim().slice(4));
