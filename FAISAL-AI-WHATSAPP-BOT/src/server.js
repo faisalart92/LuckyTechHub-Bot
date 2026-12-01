@@ -15,7 +15,7 @@ app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(root, "public")));
 
 function requireAdmin(req, res, next) {
-  const token = req.headers.authorization?.replace(/^Bearer\\s+/i, "");
+  const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
   if (!adminPassword || token !== adminPassword) return res.status(401).json({ error: "Admin login required." });
   next();
 }
