@@ -1,0 +1,19 @@
+{
+  "name": "faisal-ai-whatsapp-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FAISAL AI WhatsApp Bot - Android and persistent Node.js hosting",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/bot.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "6.7.18",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4"
+  }
+}
