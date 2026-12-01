@@ -87,7 +87,7 @@ export async function startBot() {
 
 export async function requestPairingCode(phoneNumber) {
   if (!sock) await startBot();
-  const digits = String(phoneNumber || "").replace(/\\D/g, "");
+  const digits = String(phoneNumber || "").replace(/\D/g, "");
   if (digits.length < 8 || digits.length > 15) throw new Error("Enter phone number with country code, digits only.");
   if (sock?.user) throw new Error("This WhatsApp session is already connected.");
   return sock.requestPairingCode(digits);
